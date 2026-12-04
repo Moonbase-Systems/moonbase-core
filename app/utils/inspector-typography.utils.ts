@@ -1,5 +1,5 @@
 /**
- * Orbit text styles for the layer inspector (MoonBase Studio Design System).
+ * Orbit text styles for the layer inspector (Moonbase Studio Design System).
  * Color, alignment, and box size stay on the consumer.
  */
 export const inspectorTypography = {
