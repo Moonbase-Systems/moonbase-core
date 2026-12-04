@@ -7,6 +7,7 @@ const props = withDefaults(defineProps<BaseTransportControlProps>(), {
   state: 'idle',
   time: '00:00:00',
   disabled: false,
+  pausable: true,
   streamDisabled: false,
   recordDisabled: false,
   class: undefined,
@@ -80,7 +81,7 @@ const stopClass = cn(buttonClass, 'hover:border-error hover:text-error');
       </template>
       <template v-else>
         <button
-          v-if="state === 'live'"
+          v-if="state === 'live' && pausable"
           type="button"
           :class="buttonClass"
           :disabled="disabled"
@@ -94,7 +95,7 @@ const stopClass = cn(buttonClass, 'hover:border-error hover:text-error');
           {{ labels.pause }}
         </button>
         <button
-          v-else
+          v-else-if="state === 'paused'"
           type="button"
           :class="goClass"
           :disabled="disabled"

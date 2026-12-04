@@ -23,6 +23,11 @@ export interface BaseTransportControlProps {
   time?: string;
   /** Disables pause / resume / stop. */
   disabled?: boolean;
+  /**
+   * Shows Pause while live. `false` for a stream: pausing would end the broadcast for viewers.
+   * Resume still shows in the paused state, where it retries.
+   */
+  pausable?: boolean;
   /** Disables Stream — typically when Bridge is offline. */
   streamDisabled?: boolean;
   /** Disables Record. Local recording does not need Bridge. */
