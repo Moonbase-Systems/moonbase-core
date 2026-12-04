@@ -28,6 +28,15 @@ const cursorOn = ref(true);
     <h1 class="mb-lg text-center text-title font-light">Property inspector primitives</h1>
 
     <div class="mx-auto flex max-w-5xl flex-col gap-lg">
+      <BasePropertyCard title="brand">
+        <div class="flex flex-wrap items-center gap-xx-lg">
+          <BrandLogo size="small" />
+          <BrandLogo />
+          <BrandLogo product="Studio" />
+          <BrandLogo size="large" />
+        </div>
+      </BasePropertyCard>
+
       <BasePropertyCard title="screen">
         <div class="flex flex-wrap items-end gap-md">
           <BaseSelectPill
