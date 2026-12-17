@@ -4,7 +4,7 @@ import type { Config } from 'tailwindcss';
 import rootFontSize from './tailwind/plugins/root-font-size';
 
 /**
- * MoonBase — Orbit. Values mirror the "MoonBase Studio Design System" (tokens.json v2).
+ * Moonbase — Orbit. Values mirror the "Moonbase Studio Design System" (tokens.json v2).
  * 1rem = 10px (root-font-size plugin).
  */
 const config = {
@@ -18,7 +18,7 @@ const config = {
         sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
         /** Space Mono — labels, units, state words, upper case. */
         mono: ['"Space Mono"', 'ui-monospace', 'monospace'],
-        /** Lalezar — the MoonBase wordmark only. */
+        /** Lalezar — the Moonbase wordmark only. */
         brand: ['Lalezar', '"Space Grotesk"', 'sans-serif'],
       },
       fontSize: {
