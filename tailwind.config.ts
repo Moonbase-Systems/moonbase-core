@@ -9,7 +9,10 @@ import rootFontSize from './tailwind/plugins/root-font-size';
  */
 const config = {
   content: [],
-  darkMode: ['class', '.theme-dark'],
+  darkMode: [
+    'variant',
+    ['[data-theme="dark"] &', '@media (prefers-color-scheme: dark) { [data-theme="system"] & }', '.theme-dark &'],
+  ],
   plugins: [rootFontSize, tailwindScrollbar({ nocompatible: true })],
   theme: {
     extend: {
@@ -112,6 +115,7 @@ const config = {
         accent: 'rgb(var(--color-accent) / <alpha-value>)',
         'accent-dim': 'rgb(var(--color-accent-dim) / <alpha-value>)',
         'on-accent': 'rgb(var(--color-on-accent) / <alpha-value>)',
+        'brand-mark': 'rgb(var(--color-brand-mark) / <alpha-value>)',
 
         'category-layout': 'rgb(var(--color-category-layout) / <alpha-value>)',
         'category-interactive': 'rgb(var(--color-category-interactive) / <alpha-value>)',

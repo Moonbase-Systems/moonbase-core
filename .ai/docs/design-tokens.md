@@ -10,10 +10,20 @@ Tokens are the single source of truth for shared visual values used by Moonbase 
 
 ## Source of Truth
 
-- The design source is the **Moonbase Studio Design System** (claude.ai artifact, direction "Orbit", `tokens.json` v2). It is shared with the Moonbase Commander 7" screen (`electronics/moonbase-commander/docs/ekran-7.md`, section 2). Change values there first, then mirror them here.
-- Core token definitions are stored in `app/assets/css/tokens.css` (one dark theme; `accent` = signal, `surface-container` = panel, `surface-container-high` = raised, `line`).
+- The design source is the **Moonbase Studio Design System** (claude.ai artifact, direction "Orbit", `tokens.json` v2). It is shared with the Moonbase Commander 7" screen (`electronics/moonbase-commander/docs/screen-7.md`, section 2). Change values there first, then mirror them here.
+- Core token definitions are stored in `app/assets/css/tokens.css` (themes `dark` and `light`; `accent` = signal, `surface-container` = panel, `surface-container-high` = raised, `line`).
 - Tailwind token mapping and scale extensions are configured in `tailwind.config.ts` (Space Grotesk / Space Mono / Lalezar, Orbit type scale, radius 0, size tokens `bar`, `control`, `row`, `bracket`, `key`).
 - Extra Tailwind behavior can be added in `tailwind/plugins/*` (for example root font sizing).
+
+---
+
+## Themes
+
+- `data-theme` on `<html>` picks the theme: `dark` (default), `light` or `system` (follows `prefers-color-scheme`, in CSS alone, so nothing flashes on load).
+- `useTheme()` (`app/composables/useTheme.ts`) holds the choice in the `moonbase-theme` cookie, so the server already renders the right theme. An app that offers the choice calls `useThemeHead()` once in `app.vue`. An app that does not stays dark.
+- `.theme-dark` / `.theme-light` on an element set the theme of that part only, for example the picture of the broadcast. Add `text-on-surface` next to it, because `color` is inherited as a value.
+- Code that draws on a canvas or in WebGL reads the tokens with `getComputedStyle` and draws again when `useTheme().theme` changes.
+- A new colour token needs a value in both themes. `app/assets/css/__tests__/tokens.spec.ts` checks that, and the text contrast (4.5:1).
 
 ---
 
