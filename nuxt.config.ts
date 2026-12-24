@@ -13,7 +13,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: {
-        class: 'theme-dark',
+        'data-theme': 'dark',
       },
     },
     pageTransition: { name: 'fade', mode: 'out-in' },

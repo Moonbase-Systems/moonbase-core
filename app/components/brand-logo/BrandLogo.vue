@@ -17,7 +17,7 @@ withDefaults(defineProps<BrandLogoProps>(), {
       aria-hidden="true"
     >
       <path
-        class="fill-accent"
+        class="fill-brand-mark"
         d="M0 0h12v2H2v10H0zM32 32H20v-2h10V20h2z"
       />
       <circle

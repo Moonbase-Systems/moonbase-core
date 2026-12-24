@@ -1,5 +1,10 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script setup lang="ts">
+import { useTheme } from '../../../app/composables/useTheme';
+import { THEME_PREFERENCES } from '../../../app/utils/theme';
+
+const { preference } = useTheme();
+
 const railItems = [
   { id: 'screen', icon: 'mdi:fit-to-screen-outline', label: 'screen' },
   { id: 'transform', icon: 'mdi:arrow-all', label: 'transform' },
@@ -28,6 +33,18 @@ const cursorOn = ref(true);
     <h1 class="mb-lg text-center text-title font-light">Property inspector primitives</h1>
 
     <div class="mx-auto flex max-w-5xl flex-col gap-lg">
+      <BasePropertyCard title="theme">
+        <div class="flex gap-xx-lg">
+          <BaseTextButton
+            v-for="option in THEME_PREFERENCES"
+            :key="option"
+            :text="option"
+            :active="preference === option"
+            @click="preference = option"
+          />
+        </div>
+      </BasePropertyCard>
+
       <BasePropertyCard title="brand">
         <div class="flex flex-wrap items-center gap-xx-lg">
           <BrandLogo size="small" />
