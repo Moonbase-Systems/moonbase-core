@@ -72,6 +72,7 @@ Tailwind is the **only** permitted styling system. All visual output must be exp
 - Semantic: `warning`, `error`, `info` (`success` equals `accent`). Every state also carries a word or icon.
 - Element categories (Studio): `category-layout`, `category-interactive` (`category-interactive-fill` for hover).
 - Avoid opacity modifiers and transparency; disabled is `text-on-surface-dim` plus a dashed border, not `opacity-50`.
+  - The one exception is `BaseSpotlight`: it dims the page around the shown element with `bg-surface/70`, the same in both themes. Do not use it as a precedent for other overlays.
 - Active blocks get corner brackets: `BaseFrame active` or `BaseFrameBrackets`.
 
 ### Border Radius (Orbit)
@@ -189,6 +190,7 @@ Shared UI primitives must **always** live in `moonbase-core`. No exceptions.
 - `BasePasswordInput` — password input with toggle
 - `BaseFormField` — label + input + validation wrapper
 - `BaseCard` — surface container card
+- `BaseSpotlight` — dims the page around one element; `BaseTourCard` — the card of a tour step beside it
 - `BrandLogo` — signet and `MOONBASE` wordmark (inline SVG and live Lalezar text), optional product descriptor. The name in running text is “Moonbase”
 - Any future form primitives, layout primitives, or display primitives used in more than one application
 
