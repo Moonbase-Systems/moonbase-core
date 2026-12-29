@@ -20,7 +20,10 @@ export interface BaseTourCardStep {
 }
 
 export interface BaseTourCardProps {
-  /** A new value is a new step: the card appears again and takes the focus. Without it the title counts. */
+  /**
+   * A new value is a new step: the card appears again and, where the spotlight blocks the page, takes the focus.
+   * Without it the title counts.
+   */
   stepId?: string | number;
   /** For example “Step 3 of 9”. */
   label: string;
