@@ -3,10 +3,19 @@ import { cva } from 'class-variance-authority';
 
 import type { BaseFrameCorners, BaseFrameTone } from '.';
 
-const props = withDefaults(defineProps<{ corners?: BaseFrameCorners; tone?: BaseFrameTone }>(), {
-  corners: 'diagonal',
-  tone: 'accent',
-});
+const props = withDefaults(
+  defineProps<{
+    corners?: BaseFrameCorners;
+    tone?: BaseFrameTone;
+    /** Longest arm in pixels, for a frame too small for the full bracket. */
+    maxArm?: number;
+  }>(),
+  {
+    corners: 'diagonal',
+    tone: 'accent',
+    maxArm: undefined,
+  },
+);
 
 const bracketVariants = cva('pointer-events-none absolute size-bracket border-0', {
   variants: {
@@ -35,6 +44,7 @@ const positions = computed(() => {
     v-for="position in positions"
     :key="position"
     :class="[bracketVariants({ tone: props.tone }), position]"
+    :style="maxArm === undefined ? undefined : { maxWidth: `${maxArm}px`, maxHeight: `${maxArm}px` }"
     aria-hidden="true"
   />
 </template>
