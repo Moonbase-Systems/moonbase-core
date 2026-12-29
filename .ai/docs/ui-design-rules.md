@@ -191,6 +191,7 @@ Shared UI primitives must **always** live in `moonbase-core`. No exceptions.
 - `BaseFormField` — label + input + validation wrapper
 - `BaseCard` — surface container card
 - `BaseSpotlight` — dims (or only frames) the page around one element; `BaseTourCard` — the card of a tour step beside it
+- `BaseTooltip` — a short text about one element on hover, on keyboard focus and on holding a finger; `only-when-cut` shows a text that an ellipsis cuts, instead of the attribute `title`
 - `BrandLogo` — signet and `MOONBASE` wordmark (inline SVG and live Lalezar text), optional product descriptor. The name in running text is “Moonbase”
 - Any future form primitives, layout primitives, or display primitives used in more than one application
 
