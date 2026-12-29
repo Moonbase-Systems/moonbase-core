@@ -45,8 +45,10 @@ const CLAIM_MS = 400;
 /** Without a spotlight the card stands in the layout of the page, as a message. */
 const spotlight = inject(spotlightKey, null);
 const mode = computed(() => spotlight?.mode.value ?? null);
-/** Only a card of a spotlight that covers the page. Otherwise the app keeps the focus, and the text is announced. */
+/** Only a card of a spotlight that blocks the page. Otherwise the app keeps the focus, and the text is announced. */
 const isDialog = computed(() => mode.value === 'block' || mode.value === 'interact');
+/** A click on the text of a card that blocks nothing must not bring the focus, and with it Escape, to the card. */
+const textTabindex = computed(() => (spotlight && !isDialog.value ? undefined : -1));
 
 const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 const uid = useId();
@@ -80,7 +82,8 @@ const placement = computed(() => {
   }
   const card = { width: width.value, height: height.value };
   const viewport = spotlight.viewport.value;
-  return mode.value === 'off'
+  // A card that blocks nothing and has nothing to point at stays out of the way.
+  return mode.value === 'off' || (mode.value === 'show' && !spotlight.hole.value)
     ? placeSpotlightFoot(card, viewport)
     : placeSpotlightCard({
         hole: spotlight.hole.value,
@@ -127,6 +130,14 @@ function onFocusIn(event: FocusEvent) {
       returnTo = event.target;
     }
     takeFocus();
+  }
+}
+
+/** In a spotlight that blocks nothing the user comes to the card, so the focus goes back where they were. */
+function onFocusEnter(event: FocusEvent) {
+  const from = event.relatedTarget;
+  if (spotlight && !isDialog.value && from instanceof HTMLElement && !cardRef.value?.contains(from)) {
+    returnTo = from;
   }
 }
 
@@ -236,7 +247,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('focusin', onFocusIn);
   document.removeEventListener('keydown', onTab, { capture: true });
   document.removeEventListener('pointerdown', releaseClaim, { capture: true });
-  const free = holdsFocus() || document.activeElement === document.body;
+  const free = holdsFocus() || (isDialog.value && document.activeElement === document.body);
   if (free && returnTo?.isConnected) {
     returnTo.focus({ preventScroll: true });
   }
@@ -257,7 +268,7 @@ onBeforeUnmount(() => {
     :aria-modal="mode === 'block' ? true : undefined"
     :aria-labelledby="title ? titleId : undefined"
     :aria-label="title ? undefined : label"
-    tabindex="-1"
+    :tabindex="textTabindex"
     :data-side="placement?.side"
     :class="
       cn(
@@ -272,6 +283,7 @@ onBeforeUnmount(() => {
       )
     "
     :style="place ?? undefined"
+    @focusin="onFocusEnter"
     @keydown="onKeydown"
   >
     <BaseFrameBrackets corners="all" />
@@ -347,7 +359,7 @@ onBeforeUnmount(() => {
         v-if="title"
         :id="titleId"
         ref="titleRef"
-        tabindex="-1"
+        :tabindex="textTabindex"
         :aria-describedby="showBody ? bodyId : undefined"
         :class="cn('mt-md max-w-full self-start text-title font-light text-on-surface', FOCUS_CLASS)"
       >
