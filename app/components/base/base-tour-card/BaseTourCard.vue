@@ -45,7 +45,8 @@ const CLAIM_MS = 400;
 /** Without a spotlight the card stands in the layout of the page, as a message. */
 const spotlight = inject(spotlightKey, null);
 const mode = computed(() => spotlight?.mode.value ?? null);
-const isDialog = computed(() => mode.value !== 'off');
+/** Only a card of a spotlight that covers the page. Otherwise the app keeps the focus, and the text is announced. */
+const isDialog = computed(() => mode.value === 'block' || mode.value === 'interact');
 
 const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 const uid = useId();
@@ -206,7 +207,8 @@ function openStep() {
   }
   void nextTick(() => {
     // After the empty text, so that the same words are read again too.
-    announced.value = props.announcement ?? (isDialog.value ? '' : props.label);
+    announced.value =
+      props.announcement ?? (isDialog.value ? '' : [props.label, props.title, props.body].filter(Boolean).join('. '));
     if (isDialog.value) {
       takeFocus();
     }
