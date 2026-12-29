@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useElementSize, useMediaQuery } from '@vueuse/core';
 
-import { nextInFocusLoop, tabbableIn } from '../../../utils/focus-loop';
+import { focusableIn, loopStops, nextInFocusLoop, tabbableIn } from '../../../utils/focus-loop';
 import { placeSpotlightCard, placeSpotlightFoot } from '../../../utils/spotlight';
 import { cn } from '../../../utils/tailwind.utils';
 import IconChevronDown from '../../icons/IconChevronDown.vue';
@@ -130,15 +130,11 @@ function onFocusIn(event: FocusEvent) {
   }
 }
 
-/** The stops of one part of the loop. The active element counts even when Tab does not stop at it. */
-function tabStops(part: Element | null): HTMLElement[] {
-  const stops = tabbableIn(part);
+const isBefore = (a: Element, b: Element) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+
+function activeIn(part: Element | null): HTMLElement | null {
   const active = document.activeElement;
-  if (part && active instanceof HTMLElement && part.contains(active) && !stops.includes(active)) {
-    const after = stops.findIndex((stop) => active.compareDocumentPosition(stop) & Node.DOCUMENT_POSITION_FOLLOWING);
-    stops.splice(after === -1 ? stops.length : after, 0, active);
-  }
-  return stops;
+  return active instanceof HTMLElement && part?.contains(active) ? active : null;
 }
 
 /** From now on the user decides where the focus is. */
@@ -154,9 +150,11 @@ function onTab(event: KeyboardEvent) {
   if (mode.value !== 'block' && mode.value !== 'interact') {
     return;
   }
-  const parts = [tabStops(cardRef.value)];
+  const card = cardRef.value;
+  const parts = [loopStops(tabbableIn(card), activeIn(card), isBefore)];
   if (mode.value === 'interact' && spotlight) {
-    parts.push(tabStops(spotlight.element.value));
+    const target = spotlight.element.value;
+    parts.push(loopStops(tabbableIn(target), activeIn(target), isBefore, focusableIn(target)));
   }
   const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const next = nextInFocusLoop(parts, active, event.shiftKey);

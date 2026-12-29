@@ -1,8 +1,8 @@
 const TABBABLE =
   'a[href], area[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable], [tabindex]';
 
-/** Elements the Tab key stops at, in document order, with the root itself when it is one. */
-export function tabbableIn(root: Element | null): HTMLElement[] {
+/** Elements that can take the focus, in document order, with the root itself when it is one. Also `tabindex="-1"`. */
+export function focusableIn(root: Element | null): HTMLElement[] {
   if (!root) {
     return [];
   }
@@ -10,11 +10,36 @@ export function tabbableIn(root: Element | null): HTMLElement[] {
     (element): element is HTMLElement =>
       element instanceof HTMLElement &&
       element.matches(TABBABLE) &&
-      element.tabIndex >= 0 &&
+      (element.tabIndex >= 0 || !Number.isNaN(parseInt(element.getAttribute('tabindex') ?? '', 10))) &&
       !element.matches(':disabled') &&
       element.closest('[inert]') === null &&
       element.checkVisibility({ visibilityProperty: true }),
   );
+}
+
+/** Elements the Tab key stops at, in document order, with the root itself when it is one. */
+export function tabbableIn(root: Element | null): HTMLElement[] {
+  return focusableIn(root).filter((element) => element.tabIndex >= 0);
+}
+
+/**
+ * The stops of one part of a focus loop.
+ *
+ * - `active`: the element of this part that has the focus. It counts even when Tab does not stop at it.
+ * - `focusable`: where to stop when Tab stops at nothing in this part. A menu is like that: the focus goes to the menu
+ *   and the arrows lead on.
+ */
+export function loopStops<T>(
+  tabbable: readonly T[],
+  active: T | null,
+  isBefore: (a: T, b: T) => boolean,
+  focusable: readonly T[] = [],
+): T[] {
+  if (active !== null && !tabbable.includes(active)) {
+    const after = tabbable.findIndex((stop) => isBefore(active, stop));
+    return tabbable.toSpliced(after === -1 ? tabbable.length : after, 0, active);
+  }
+  return tabbable.length > 0 ? [...tabbable] : focusable.slice(0, 1);
 }
 
 /**
