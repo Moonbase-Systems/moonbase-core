@@ -152,7 +152,7 @@ useEventListener(
           :collision-padding="8"
           :aria-label="text"
           :aria-hidden="onlyWhenCut || undefined"
-          class="z-50 max-w-[40rem] select-none break-words border border-line bg-surface-container px-xxx-sm py-tiny font-sans text-body-x-sm font-normal text-on-surface motion-safe:animate-appear"
+          class="z-50 max-w-[40rem] select-none break-words border border-on-surface-dim bg-surface-container px-xxx-sm py-tiny font-sans text-body-x-sm font-normal text-on-surface motion-safe:animate-appear"
         >
           {{ text }}
         </TooltipContent>
