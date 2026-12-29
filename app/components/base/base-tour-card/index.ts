@@ -49,6 +49,8 @@ export interface BaseTourCardProps {
   side?: SpotlightSide | 'auto';
   /** Height in pixels of a bar at the top of the window that a card at the side must not cover. */
   topInset?: number;
+  /** Without a hole the card stands at the bottom of the window, not in the middle. */
+  foot?: boolean;
   class?: ClassValue;
 }
 
