@@ -27,7 +27,7 @@ const moving = ref(false);
 
 const element = computed(() => (mounted.value && props.target instanceof Element ? props.target : null));
 const hole = computed(() => {
-  if (props.mode === 'off' || !mounted.value) {
+  if (!mounted.value) {
     return null;
   }
   const place = element.value ? rect.value : (props.target as SpotlightRect | null);
@@ -154,39 +154,37 @@ const MOVE_CLASS = 'duration-short ease-in-out motion-reduce:transition-none';
       @pointerdown.stop
       @keydown="onKeydown"
     >
-      <template v-if="mode !== 'off'">
-        <div
-          aria-hidden="true"
-          data-spotlight-dim
-          :class="[
-            'pointer-events-auto absolute inset-0 bg-surface/70',
-            moving ? `transition-[clip-path] ${MOVE_CLASS}` : 'transition-none',
-          ]"
-          :style="{ clipPath: spotlightClipPath(hole) }"
-          @mousedown.prevent
+      <div
+        aria-hidden="true"
+        data-spotlight-dim
+        :class="[
+          'pointer-events-auto absolute inset-0 bg-surface/70',
+          moving ? `transition-[clip-path] ${MOVE_CLASS}` : 'transition-none',
+        ]"
+        :style="{ clipPath: spotlightClipPath(hole) }"
+        @mousedown.prevent
+      />
+      <div
+        v-if="mode === 'block'"
+        aria-hidden="true"
+        class="pointer-events-auto absolute inset-0"
+        @mousedown.prevent
+      />
+      <div
+        v-if="holeStyle"
+        aria-hidden="true"
+        data-spotlight-frame
+        :class="[
+          'pointer-events-none absolute border border-on-surface-dim',
+          moving ? `transition-[left,top,width,height] ${MOVE_CLASS}` : 'transition-none',
+        ]"
+        :style="holeStyle"
+      >
+        <BaseFrameBrackets
+          corners="all"
+          :max-arm="bracketArm"
         />
-        <div
-          v-if="mode === 'block'"
-          aria-hidden="true"
-          class="pointer-events-auto absolute inset-0"
-          @mousedown.prevent
-        />
-        <div
-          v-if="holeStyle"
-          aria-hidden="true"
-          data-spotlight-frame
-          :class="[
-            'pointer-events-none absolute border border-on-surface-dim',
-            moving ? `transition-[left,top,width,height] ${MOVE_CLASS}` : 'transition-none',
-          ]"
-          :style="holeStyle"
-        >
-          <BaseFrameBrackets
-            corners="all"
-            :max-arm="bracketArm"
-          />
-        </div>
-      </template>
+      </div>
       <slot />
     </div>
   </Teleport>

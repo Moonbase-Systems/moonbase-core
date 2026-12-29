@@ -77,7 +77,7 @@ const steps: DemoStep[] = [
   { id: 'help', anchor: 'help', title: 'To już podstawy', body: 'Kolejne trasy są tutaj.' },
 ];
 
-type Demo = 'tour' | 'external' | 'external-off' | 'unavailable' | 'message' | 'none';
+type Demo = 'tour' | 'external' | 'external-foot' | 'unavailable' | 'message' | 'none';
 
 const demo = ref<Demo>((route.query.demo as Demo | undefined) ?? 'none');
 const n = ref(Number(route.query.step ?? 1));
@@ -93,26 +93,22 @@ const shifted = ref(false);
 const optionsOpen = ref(false);
 const log = ref<string[]>([]);
 
-const mode = computed<BaseSpotlightMode>(() => {
-  if (demo.value === 'external-off') {
-    return 'off';
-  }
-  // Also after the action: who still types in the target must not lose the focus.
-  return demo.value === 'tour' && step.value?.waits ? 'interact' : 'block';
-});
+/** Also after the action: who still types in the target must not lose the focus. */
+const mode = computed<BaseSpotlightMode>(() => (demo.value === 'tour' && step.value?.waits ? 'interact' : 'block'));
 
 const card = computed<BaseTourCardProps>(() => {
   const total = steps.length;
   const base = { stepId: step.value?.id, progress: { n: n.value, total }, title: step.value?.title };
-  if (demo.value === 'external' || demo.value === 'external-off') {
-    const off = demo.value === 'external-off';
+  if (demo.value === 'external' || demo.value === 'external-foot') {
+    const foot = demo.value === 'external-foot';
     return {
       ...base,
       external: true,
       label: text.value.external(n.value, total),
-      title: off ? undefined : base.title,
-      body: off ? undefined : step.value?.body,
-      dismissLabel: off ? undefined : text.value.skip,
+      title: foot ? undefined : base.title,
+      body: foot ? undefined : step.value?.body,
+      dismissLabel: text.value.skip,
+      foot,
     };
   }
   const unavailable = demo.value === 'unavailable';
@@ -134,7 +130,7 @@ const card = computed<BaseTourCardProps>(() => {
 
 /** The anchor of a step may appear together with it, for example in a dialog. */
 function findTarget() {
-  const anchor = demo.value === 'none' ? undefined : step.value?.anchor;
+  const anchor = demo.value === 'none' || demo.value === 'external-foot' ? undefined : step.value?.anchor;
   target.value = anchor ? document.querySelector(`[data-anchor="${anchor}"]`) : null;
 }
 
@@ -253,7 +249,7 @@ const buttonClass =
       <main class="flex min-w-0 flex-1 flex-col gap-md p-md">
         <div class="flex flex-wrap gap-xxx-sm">
           <button
-            v-for="which in ['tour', 'unavailable', 'external', 'external-off', 'message'] as const"
+            v-for="which in ['tour', 'unavailable', 'external', 'external-foot', 'message'] as const"
             :key="which"
             type="button"
             :class="buttonClass"

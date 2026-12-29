@@ -27,6 +27,7 @@ const props = withDefaults(defineProps<BaseTourCardProps>(), {
   announcement: undefined,
   side: 'auto',
   topInset: 0,
+  foot: false,
   class: undefined,
 });
 
@@ -45,10 +46,8 @@ const CLAIM_MS = 400;
 /** Without a spotlight the card stands in the layout of the page, as a message. */
 const spotlight = inject(spotlightKey, null);
 const mode = computed(() => spotlight?.mode.value ?? null);
-/** Only a card of a spotlight that blocks the page. Otherwise the app keeps the focus, and the text is announced. */
-const isDialog = computed(() => mode.value === 'block' || mode.value === 'interact');
-/** A click on the text of a card that blocks nothing must not bring the focus, and with it Escape, to the card. */
-const textTabindex = computed(() => (spotlight && !isDialog.value ? undefined : -1));
+/** Only a card of a spotlight. A message leaves the focus where it is, and its text is announced. */
+const isDialog = spotlight !== null;
 
 const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 const uid = useId();
@@ -82,15 +81,10 @@ const placement = computed(() => {
   }
   const card = { width: width.value, height: height.value };
   const viewport = spotlight.viewport.value;
-  return mode.value === 'off'
+  const hole = spotlight.hole.value;
+  return props.foot && !hole
     ? placeSpotlightFoot(card, viewport)
-    : placeSpotlightCard({
-        hole: spotlight.hole.value,
-        card,
-        viewport,
-        side: props.side,
-        topInset: props.topInset,
-      });
+    : placeSpotlightCard({ hole, card, viewport, side: props.side, topInset: props.topInset });
 });
 
 const place = computed(() => placement.value && { left: `${placement.value.x}px`, top: `${placement.value.y}px` });
@@ -132,14 +126,6 @@ function onFocusIn(event: FocusEvent) {
   }
 }
 
-/** In a spotlight that blocks nothing the user comes to the card, so the focus goes back where they were. */
-function onFocusEnter(event: FocusEvent) {
-  const from = event.relatedTarget;
-  if (spotlight && !isDialog.value && from instanceof HTMLElement && !cardRef.value?.contains(from)) {
-    returnTo = from;
-  }
-}
-
 const isBefore = (a: Element, b: Element) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
 function activeIn(part: Element | null): HTMLElement | null {
@@ -157,7 +143,7 @@ function onTab(event: KeyboardEvent) {
   if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) {
     return;
   }
-  if (mode.value !== 'block' && mode.value !== 'interact') {
+  if (!isDialog) {
     return;
   }
   const card = cardRef.value;
@@ -210,14 +196,14 @@ function openStep() {
   if (spotlight && !reducedMotion.value) {
     cardRef.value?.animate([{ opacity: 0 }, { opacity: 1 }], APPEAR);
   }
-  if (isDialog.value) {
+  if (isDialog) {
     claimedUntil = performance.now() + CLAIM_MS;
   }
   void nextTick(() => {
     // After the empty text, so that the same words are read again too.
     announced.value =
-      props.announcement ?? (isDialog.value ? '' : [props.label, props.title, props.body].filter(Boolean).join('. '));
-    if (isDialog.value) {
+      props.announcement ?? (isDialog ? '' : [props.label, props.title, props.body].filter(Boolean).join('. '));
+    if (isDialog) {
       takeFocus();
     }
   });
@@ -246,7 +232,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('focusin', onFocusIn);
   document.removeEventListener('keydown', onTab, { capture: true });
   document.removeEventListener('pointerdown', releaseClaim, { capture: true });
-  const free = holdsFocus() || (isDialog.value && document.activeElement === document.body);
+  const free = holdsFocus() || (isDialog && document.activeElement === document.body);
   if (free && returnTo?.isConnected) {
     returnTo.focus({ preventScroll: true });
   }
@@ -267,7 +253,7 @@ onBeforeUnmount(() => {
     :aria-modal="mode === 'block' ? true : undefined"
     :aria-labelledby="title ? titleId : undefined"
     :aria-label="title ? undefined : label"
-    :tabindex="textTabindex"
+    tabindex="-1"
     :data-side="placement?.side"
     :class="
       cn(
@@ -282,7 +268,6 @@ onBeforeUnmount(() => {
       )
     "
     :style="place ?? undefined"
-    @focusin="onFocusEnter"
     @keydown="onKeydown"
   >
     <BaseFrameBrackets corners="all" />
@@ -358,7 +343,7 @@ onBeforeUnmount(() => {
         v-if="title"
         :id="titleId"
         ref="titleRef"
-        :tabindex="textTabindex"
+        tabindex="-1"
         :aria-describedby="showBody ? bodyId : undefined"
         :class="cn('mt-md max-w-full self-start text-title font-light text-on-surface', FOCUS_CLASS)"
       >
