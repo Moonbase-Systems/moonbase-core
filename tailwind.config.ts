@@ -144,9 +144,13 @@ const config = {
         'ease-out': 'cubic-bezier(0, 0, 0.2, 1)',
       },
       animation: {
+        appear: 'appear 200ms cubic-bezier(0, 0, 0.2, 1)',
         'carousel-slow': 'carousel 2s ease-in-out infinite',
       },
       keyframes: {
+        appear: {
+          from: { opacity: '0' },
+        },
         carousel: {
           '0%': {
             transform: 'translateX(-100%)',

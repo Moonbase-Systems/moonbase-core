@@ -49,7 +49,8 @@ moonbase-core/
 │   │   │   ├── base-password-input/
 │   │   │   ├── base-progress-bar/
 │   │   │   ├── base-select/
-│   │   │   └── base-status-badge/
+│   │   │   ├── base-status-badge/
+│   │   │   └── base-tooltip/
 │   │   └── brand-logo/
 │   ├── composables/
 │   │   └── useOncePerTick.ts
