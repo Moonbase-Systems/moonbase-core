@@ -10,7 +10,6 @@ import { spotlightKey } from './context';
 const props = withDefaults(defineProps<BaseSpotlightProps>(), {
   target: null,
   mode: 'block',
-  dim: true,
 });
 
 /** The same as `duration-short`. */
@@ -155,14 +154,12 @@ const MOVE_CLASS = 'duration-short ease-in-out motion-reduce:transition-none';
       @pointerdown.stop
       @keydown="onKeydown"
     >
-      <template v-if="mode !== 'off' && (mode !== 'show' || hole)">
+      <template v-if="mode !== 'off'">
         <div
           aria-hidden="true"
           data-spotlight-dim
           :class="[
-            'absolute inset-0',
-            mode === 'show' ? 'pointer-events-none' : 'pointer-events-auto',
-            dim ? 'bg-surface/70' : 'bg-transparent',
+            'pointer-events-auto absolute inset-0 bg-surface/70',
             moving ? `transition-[clip-path] ${MOVE_CLASS}` : 'transition-none',
           ]"
           :style="{ clipPath: spotlightClipPath(hole) }"

@@ -82,8 +82,7 @@ const placement = computed(() => {
   }
   const card = { width: width.value, height: height.value };
   const viewport = spotlight.viewport.value;
-  // A card that blocks nothing and has nothing to point at stays out of the way.
-  return mode.value === 'off' || (mode.value === 'show' && !spotlight.hole.value)
+  return mode.value === 'off'
     ? placeSpotlightFoot(card, viewport)
     : placeSpotlightCard({
         hole: spotlight.hole.value,
