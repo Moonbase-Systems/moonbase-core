@@ -17,6 +17,7 @@ const TEXT = {
     next: 'Next',
     back: 'Back',
     skip: 'Skip tutorial',
+    hide: 'Hide',
     finish: 'Finish',
     waiting: 'Do this to continue',
     done: 'Done',
@@ -30,6 +31,7 @@ const TEXT = {
     next: 'Dalej',
     back: 'Wstecz',
     skip: 'Pomiń samouczek',
+    hide: 'Ukryj',
     finish: 'Zakończ',
     waiting: 'Zrób to, żeby przejść dalej',
     done: 'Gotowe',
@@ -77,7 +79,7 @@ const steps: DemoStep[] = [
   { id: 'help', anchor: 'help', title: 'To już podstawy', body: 'Kolejne trasy są tutaj.' },
 ];
 
-type Demo = 'tour' | 'external' | 'external-off' | 'unavailable' | 'message' | 'none';
+type Demo = 'tour' | 'external' | 'show' | 'show-frame' | 'external-off' | 'unavailable' | 'message' | 'none';
 
 const demo = ref<Demo>((route.query.demo as Demo | undefined) ?? 'none');
 const n = ref(Number(route.query.step ?? 1));
@@ -93,9 +95,14 @@ const shifted = ref(false);
 const optionsOpen = ref(false);
 const log = ref<string[]>([]);
 
+/** Another device leads the tour, and the app stays usable. */
+const showing = computed(() => demo.value === 'show' || demo.value === 'show-frame');
 const mode = computed<BaseSpotlightMode>(() => {
   if (demo.value === 'external-off') {
     return 'off';
+  }
+  if (showing.value) {
+    return 'show';
   }
   // Also after the action: who still types in the target must not lose the focus.
   return demo.value === 'tour' && step.value?.waits ? 'interact' : 'block';
@@ -104,7 +111,7 @@ const mode = computed<BaseSpotlightMode>(() => {
 const card = computed<BaseTourCardProps>(() => {
   const total = steps.length;
   const base = { stepId: step.value?.id, progress: { n: n.value, total }, title: step.value?.title };
-  if (demo.value === 'external' || demo.value === 'external-off') {
+  if (demo.value === 'external' || demo.value === 'external-off' || showing.value) {
     const off = demo.value === 'external-off';
     return {
       ...base,
@@ -112,6 +119,7 @@ const card = computed<BaseTourCardProps>(() => {
       label: text.value.external(n.value, total),
       title: off ? undefined : base.title,
       body: off ? undefined : step.value?.body,
+      dismissLabel: showing.value ? text.value.hide : undefined,
     };
   }
   const unavailable = demo.value === 'unavailable';
@@ -252,7 +260,15 @@ const buttonClass =
       <main class="flex min-w-0 flex-1 flex-col gap-md p-md">
         <div class="flex flex-wrap gap-xxx-sm">
           <button
-            v-for="which in ['tour', 'unavailable', 'external', 'external-off', 'message'] as const"
+            v-for="which in [
+              'tour',
+              'unavailable',
+              'external',
+              'external-off',
+              'show',
+              'show-frame',
+              'message',
+            ] as const"
             :key="which"
             type="button"
             :class="buttonClass"
@@ -341,6 +357,7 @@ const buttonClass =
       v-if="demo !== 'none' && demo !== 'message'"
       :target="target"
       :mode="mode"
+      :dim="demo !== 'show-frame'"
     >
       <BaseTourCard
         v-bind="card"
