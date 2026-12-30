@@ -46,6 +46,8 @@ const TEXT = {
 };
 const lang = computed(() => (route.query.lang === 'en' ? 'en' : 'pl'));
 const text = computed(() => TEXT[lang.value]);
+/** `?reason=…` shows how the hint in the list stands with a text of another length. */
+const reason = computed(() => String(route.query.reason ?? text.value.reason));
 
 type DemoStep = {
   id: string;
@@ -117,7 +119,7 @@ const card = computed<BaseTourCardProps>(() => {
     body: step.value?.body,
     label: text.value.step(n.value, total),
     announcement: text.value.read(n.value, total, step.value?.title ?? ''),
-    steps: steps.map(({ id, title, available }) => ({ id, title, available, reason: text.value.reason })),
+    steps: steps.map(({ id, title, available }) => ({ id, title, available, reason: reason.value })),
     state: unavailable ? 'unavailable' : step.value?.waits ? (done.value ? 'done' : 'waiting') : 'info',
     statusText: unavailable ? text.value.reason : done.value ? text.value.done : text.value.waiting,
     primaryLabel: last.value ? text.value.finish : text.value.next,
