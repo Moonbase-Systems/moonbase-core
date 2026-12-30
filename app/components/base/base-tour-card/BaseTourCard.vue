@@ -4,6 +4,7 @@ import { useElementSize, useMediaQuery } from '@vueuse/core';
 import { focusableIn, loopStops, nextInFocusLoop, tabbableIn } from '../../../utils/focus-loop';
 import { placeSpotlightCard, placeSpotlightFoot } from '../../../utils/spotlight';
 import { cn } from '../../../utils/tailwind.utils';
+import { tourCardKeyAction } from '../../../utils/tour-card-keys';
 import IconChevronDown from '../../icons/IconChevronDown.vue';
 import { BaseFrameBrackets } from '../base-frame';
 import { spotlightKey } from '../base-spotlight/context';
@@ -38,6 +39,11 @@ const emit = defineEmits<{
   dismiss: [];
 }>();
 
+defineSlots<{
+  /** Controls of the step, under the body. Not shown in `unavailable`, like the body. */
+  default?: () => unknown;
+}>();
+
 /** The same as `duration-short` and `ease-in-out`. The card waits until the hole stands. */
 const APPEAR = { duration: 200, delay: 200, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'backwards' } as const;
 /** What opens together with a step, for example a dialog, may take the focus only after this time. */
@@ -59,6 +65,7 @@ const statusId = `${uid}-status`;
 const cardRef = useTemplateRef<HTMLElement>('cardRef');
 const titleRef = useTemplateRef<HTMLElement>('titleRef');
 const toggleRef = useTemplateRef<HTMLButtonElement>('toggleRef');
+const contentRef = useTemplateRef<HTMLElement>('contentRef');
 const { width, height } = useElementSize(cardRef, undefined, { box: 'border-box' });
 
 const listOpen = ref(false);
@@ -162,7 +169,9 @@ function onTab(event: KeyboardEvent) {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
+  const inContent = event.target instanceof Node && Boolean(contentRef.value?.contains(event.target));
+  const action = tourCardKeyAction(event, inContent);
+  if (action === 'close') {
     event.preventDefault();
     event.stopPropagation();
     if (listOpen.value) {
@@ -173,15 +182,14 @@ function onKeydown(event: KeyboardEvent) {
     }
     return;
   }
-  const plain = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
-  if (!plain || !props.progress) {
+  if (!props.progress) {
     return;
   }
-  if (event.key === 'ArrowRight' && props.primaryLabel && !primaryDisabled.value) {
+  if (action === 'primary' && props.primaryLabel && !primaryDisabled.value) {
     event.preventDefault();
     event.stopPropagation();
     emit('primary');
-  } else if (event.key === 'ArrowLeft' && props.secondaryLabel && !props.secondaryDisabled) {
+  } else if (action === 'secondary' && props.secondaryLabel && !props.secondaryDisabled) {
     event.preventDefault();
     event.stopPropagation();
     emit('secondary');
@@ -356,6 +364,15 @@ onBeforeUnmount(() => {
       >
         {{ body }}
       </p>
+      <!-- `empty`: the slot may be there and draw nothing. The padding is for the focus ring. -->
+      <div
+        v-if="$slots.default && state !== 'unavailable'"
+        ref="contentRef"
+        data-tour-card-content
+        class="mt-md pb-tiny text-body-sm text-on-surface empty:hidden"
+      >
+        <slot />
+      </div>
       <div
         :id="statusId"
         role="status"
