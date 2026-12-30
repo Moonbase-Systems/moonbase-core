@@ -1,4 +1,5 @@
 import type { ClassValue } from 'clsx';
+import type { ButtonHTMLAttributes } from 'vue';
 
 export type BaseTransportState = 'idle' | 'live' | 'paused';
 export type BaseTransportMode = 'stream' | 'record';
@@ -17,6 +18,11 @@ export interface BaseTransportControlLabels {
   record: string;
 }
 
+/** Extra attributes of one button. The control keeps its own type, look and disabled state. */
+export type BaseTransportButtonAttrs = Omit<ButtonHTMLAttributes, 'type' | 'class' | 'style' | 'disabled'> & {
+  [key: `data-${string}`]: string | number | boolean | undefined;
+};
+
 export interface BaseTransportControlProps {
   state?: BaseTransportState;
   /** Elapsed time as `HH:MM:SS`. */
@@ -32,6 +38,10 @@ export interface BaseTransportControlProps {
   streamDisabled?: boolean;
   /** Disables Record. Local recording does not need Bridge. */
   recordDisabled?: boolean;
+  /** Attributes of the Stream button, for example `{ 'data-testid': 'stream' }`. */
+  streamAttrs?: BaseTransportButtonAttrs;
+  /** Attributes of the Record button. */
+  recordAttrs?: BaseTransportButtonAttrs;
   labels: BaseTransportControlLabels;
   class?: ClassValue;
 }
