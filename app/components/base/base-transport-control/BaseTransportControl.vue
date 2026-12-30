@@ -10,6 +10,8 @@ const props = withDefaults(defineProps<BaseTransportControlProps>(), {
   pausable: true,
   streamDisabled: false,
   recordDisabled: false,
+  streamAttrs: undefined,
+  recordAttrs: undefined,
   class: undefined,
 });
 
@@ -53,6 +55,7 @@ const stopClass = cn(buttonClass, 'hover:border-error hover:text-error');
     <div class="inline-flex gap-xxx-sm">
       <template v-if="state === 'idle'">
         <button
+          v-bind="streamAttrs"
           type="button"
           :class="goClass"
           :disabled="streamDisabled"
@@ -66,6 +69,7 @@ const stopClass = cn(buttonClass, 'hover:border-error hover:text-error');
           {{ labels.stream }}
         </button>
         <button
+          v-bind="recordAttrs"
           type="button"
           :class="goClass"
           :disabled="recordDisabled"
