@@ -79,7 +79,16 @@ const steps: DemoStep[] = [
   { id: 'help', anchor: 'help', title: 'To już podstawy', body: 'Kolejne trasy są tutaj.' },
 ];
 
-type Demo = 'tour' | 'external' | 'external-foot' | 'unavailable' | 'message' | 'none';
+const DEMOS = ['tour', 'content', 'content-foot', 'unavailable', 'external', 'external-foot', 'message'] as const;
+type Demo = (typeof DEMOS)[number] | 'none';
+/** The step a demo starts at. The others start at 1. */
+const FIRST: Partial<Record<Demo, number>> = {
+  content: 6,
+  'content-foot': 6,
+  unavailable: 2,
+  external: 2,
+  'external-foot': 2,
+};
 
 const demo = ref<Demo>((route.query.demo as Demo | undefined) ?? 'none');
 const n = ref(Number(route.query.step ?? 1));
@@ -93,6 +102,7 @@ const name = ref('');
 const address = ref('');
 const shifted = ref(false);
 const optionsOpen = ref(false);
+const level = ref(50);
 const log = ref<string[]>([]);
 
 /** Also after the action: who still types in the target must not lose the focus. */
@@ -127,12 +137,14 @@ const card = computed<BaseTourCardProps>(() => {
     secondaryDisabled: n.value === 1,
     dismissLabel: last.value ? undefined : text.value.skip,
     topInset: 49,
+    foot: demo.value === 'content-foot',
   };
 });
 
 /** The anchor of a step may appear together with it, for example in a dialog. */
 function findTarget() {
-  const anchor = demo.value === 'none' || demo.value === 'external-foot' ? undefined : step.value?.anchor;
+  const free = demo.value === 'none' || demo.value.endsWith('-foot');
+  const anchor = free ? undefined : step.value?.anchor;
   target.value = anchor ? document.querySelector(`[data-anchor="${anchor}"]`) : null;
 }
 
@@ -251,12 +263,12 @@ const buttonClass =
       <main class="flex min-w-0 flex-1 flex-col gap-md p-md">
         <div class="flex flex-wrap gap-xxx-sm">
           <button
-            v-for="which in ['tour', 'unavailable', 'external', 'external-foot', 'message'] as const"
+            v-for="which in DEMOS"
             :key="which"
             type="button"
             :class="buttonClass"
             :data-start="which"
-            @click="start(which, which === 'tour' || which === 'message' ? 1 : 2)"
+            @click="start(which, FIRST[which])"
           >
             {{ which }}
           </button>
@@ -346,7 +358,33 @@ const buttonClass =
         @primary="go(1)"
         @secondary="go(-1)"
         @dismiss="close('dismiss')"
-      />
+      >
+        <div
+          v-if="demo === 'content' || demo === 'content-foot'"
+          class="flex items-center gap-x-sm"
+        >
+          <button
+            type="button"
+            :class="buttonClass"
+            data-content-button
+            @click="level = 0"
+          >
+            Wycisz
+          </button>
+          <input
+            v-model.number="level"
+            type="range"
+            aria-label="Poziom"
+            data-content-slider
+            class="min-w-0 flex-1 accent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          />
+          <span
+            aria-hidden="true"
+            class="w-x-lg text-right font-mono text-body-x-sm tabular-nums"
+            >{{ level }}</span
+          >
+        </div>
+      </BaseTourCard>
     </BaseSpotlight>
   </div>
 </template>
