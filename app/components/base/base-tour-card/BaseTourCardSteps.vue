@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { placeTourCardHint } from '../../../utils/tour-card-hint';
 import type { BaseTourCardStep } from '.';
 
 const props = defineProps<{
@@ -9,9 +10,6 @@ const props = defineProps<{
   /** The card the hint stands next to. */
   card: HTMLElement | null;
 }>();
-
-/** Space between the hint and the card, and between the hint and the edge of the window. */
-const HINT_GAP = 8;
 
 const hintRef = useTemplateRef<HTMLElement>('hintRef');
 const hint = shallowRef<{ text: string; row: HTMLElement } | null>(null);
@@ -24,23 +22,16 @@ async function showHint(event: Event, text: string | undefined) {
   }
   hint.value = { text, row };
   await nextTick();
-  const box = hintRef.value?.getBoundingClientRect();
-  const card = props.card?.getBoundingClientRect();
-  if (!box || !card) {
+  if (!hintRef.value || !props.card) {
     return;
   }
-  const place = row.getBoundingClientRect();
-  const beside = place.top + (place.height - box.height) / 2;
-  const left = card.left - HINT_GAP - box.width;
-  const right = card.right + HINT_GAP;
-  if (left >= HINT_GAP) {
-    hintStyle.value = { left: `${left}px`, top: `${beside}px` };
-  } else if (right + box.width <= window.innerWidth - HINT_GAP) {
-    hintStyle.value = { left: `${right}px`, top: `${beside}px` };
-  } else {
-    // No room at either side: under the row.
-    hintStyle.value = { left: `${place.left}px`, top: `${place.bottom}px` };
-  }
+  const { clientWidth, clientHeight } = document.documentElement;
+  hintStyle.value = placeTourCardHint({
+    hint: hintRef.value.getBoundingClientRect(),
+    row: row.getBoundingClientRect(),
+    card: props.card.getBoundingClientRect(),
+    viewport: { width: clientWidth, height: clientHeight },
+  });
 }
 
 function hideHint(event: Event) {
@@ -120,13 +111,14 @@ function hideHint(event: Event) {
       </span>
     </li>
   </ol>
-  <!-- The row already carries the text for a screen reader. -->
+  <!-- The row already carries the text for a screen reader.
+       `w-max`: the width must not depend on the place, which comes from the width. -->
   <div
     v-if="hint"
     ref="hintRef"
     aria-hidden="true"
     data-tour-card-hint
-    class="pointer-events-none fixed z-10 max-w-[calc(100vw-1.6rem)] border border-on-surface-dim bg-surface-container px-x-sm py-xxx-sm text-body-sm text-on-surface"
+    class="pointer-events-none fixed z-10 w-max max-w-[calc(100vw-1.6rem)] border border-on-surface-dim bg-surface-container px-x-sm py-xxx-sm text-body-sm text-on-surface"
     :style="hintStyle"
   >
     {{ hint.text }}

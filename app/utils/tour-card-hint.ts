@@ -1,0 +1,35 @@
+import type { SpotlightRect, SpotlightSize } from './spotlight';
+
+/** Space between the hint and the card, and between the hint and the edge of the window. */
+export const TOUR_CARD_HINT_GAP = 8;
+
+export type TourCardHintOptions = {
+  hint: SpotlightSize;
+  /** The row of the list that the hint is about. */
+  row: SpotlightRect;
+  card: SpotlightRect;
+  /** Without scrollbars: a fixed element counts `right` and `bottom` from there. */
+  viewport: SpotlightSize;
+};
+
+/**
+ * CSS position of the hint: beside the card, in the middle of the row, or at the row when no side has room.
+ * The edge at the card or the row is the fixed one, so another size of the hint never moves it over them.
+ */
+export function placeTourCardHint({ hint, row, card, viewport }: TourCardHintOptions): Record<string, string> {
+  const beside = { top: `${row.y + row.height / 2}px`, transform: 'translateY(-50%)' };
+  const cardRight = card.x + card.width;
+  if (card.x - TOUR_CARD_HINT_GAP - hint.width >= TOUR_CARD_HINT_GAP) {
+    return { right: `${viewport.width - card.x + TOUR_CARD_HINT_GAP}px`, ...beside };
+  }
+  if (cardRight + TOUR_CARD_HINT_GAP + hint.width <= viewport.width - TOUR_CARD_HINT_GAP) {
+    return { left: `${cardRight + TOUR_CARD_HINT_GAP}px`, ...beside };
+  }
+
+  const maxLeft = viewport.width - TOUR_CARD_HINT_GAP - hint.width;
+  const left = `${Math.max(TOUR_CARD_HINT_GAP, Math.min(row.x, maxLeft))}px`;
+  const rowBottom = row.y + row.height;
+  const fitsUnder = rowBottom + hint.height <= viewport.height - TOUR_CARD_HINT_GAP;
+  const fitsOver = row.y - hint.height >= TOUR_CARD_HINT_GAP;
+  return fitsUnder || !fitsOver ? { left, top: `${rowBottom}px` } : { left, bottom: `${viewport.height - row.y}px` };
+}
