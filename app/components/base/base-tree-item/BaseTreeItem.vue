@@ -93,7 +93,10 @@ function onSelectClick(event: MouseEvent) {
     </BaseRevealList>
   </BaseCollapsible>
 
-  <div :class="rowClass">
+  <div
+    v-else
+    :class="rowClass"
+  >
     <button
       v-if="interactiveLabel"
       type="button"
