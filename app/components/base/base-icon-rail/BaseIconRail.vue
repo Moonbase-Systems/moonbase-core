@@ -30,7 +30,7 @@ function onSelect(id: string) {
       :aria-pressed="isActive(item.id)"
       :class="[
         'flex size-x-huge items-center justify-center border transition-colors duration-short',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:[outline-style:solid]',
         item.boxClass,
         isActive(item.id) ? 'border-line text-accent' : 'border-transparent text-on-surface-dim hover:text-on-surface',
       ]"

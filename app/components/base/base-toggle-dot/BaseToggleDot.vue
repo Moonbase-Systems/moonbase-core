@@ -39,7 +39,7 @@ function toggle() {
       :aria-checked="modelValue"
       :aria-label="label"
       :disabled="disabled"
-      class="flex size-x-lg shrink-0 items-center justify-center border transition-colors duration-short focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:border-dashed"
+      class="flex size-x-lg shrink-0 items-center justify-center border transition-colors duration-short focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:[outline-style:solid] disabled:cursor-not-allowed disabled:border-dashed"
       :class="modelValue ? 'border-accent' : 'border-on-surface-dim'"
       @click="toggle"
     >

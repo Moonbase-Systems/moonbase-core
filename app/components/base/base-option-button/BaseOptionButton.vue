@@ -14,7 +14,7 @@ const emit = defineEmits<{
 }>();
 
 const toneVariants = cva(
-  'w-full border border-transparent bg-surface-container-high px-x-sm py-tiny text-left font-sans text-body-sm font-normal text-on-surface transition-colors duration-short focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:border-dashed disabled:border-line disabled:bg-transparent disabled:text-on-surface-dim',
+  'w-full border border-transparent bg-surface-container-high px-x-sm py-tiny text-left font-sans text-body-sm font-normal text-on-surface transition-colors duration-short focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:[outline-style:solid] disabled:pointer-events-none disabled:border-dashed disabled:border-line disabled:bg-transparent disabled:text-on-surface-dim',
   {
     variants: {
       tone: {

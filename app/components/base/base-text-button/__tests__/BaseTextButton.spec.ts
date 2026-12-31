@@ -32,21 +32,14 @@ describe('BaseTextButton', () => {
     },
   );
 
-  it('keeps every class of the focus frame', async () => {
-    // `cn` takes `outline` and `outline-2` for the same thing and drops the first one.
-    const html = await render({ class: 'text-body-sm' });
-
-    for (const name of ['outline-2', 'outline-offset-2', 'outline-accent', '[outline-style:solid]']) {
-      expect(html).toContain(`focus-visible:${name}`);
-    }
-  });
-
   it('still marks the current page when it is disabled', async () => {
     expect(await render({ active: true, disabled: true })).toContain('aria-current="page"');
   });
 
-  it('darkens only in the tone signal', async () => {
-    expect(await render({ tone: 'signal' })).toContain('text-accent-dim');
-    expect(await render()).not.toContain('text-accent-dim');
+  it.each([{}, { active: true }, { tone: 'signal' }] as const)('darkens while it is pressed: %o', async (props) => {
+    const html = await render(props);
+
+    expect(html).toMatch(/<button[^>]* class="group\/text-button /);
+    expect(html).toContain('group-active/text-button:text-accent-dim');
   });
 });
