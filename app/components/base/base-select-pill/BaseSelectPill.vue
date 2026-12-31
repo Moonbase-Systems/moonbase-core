@@ -27,7 +27,7 @@ function onClick(event: MouseEvent) {
     <button
       type="button"
       :disabled="disabled"
-      class="flex h-control min-w-[14.4rem] items-center justify-between gap-xxx-sm border border-line bg-transparent px-xxx-sm font-sans text-body-sm text-on-surface transition-colors duration-short hover:border-on-surface-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:border-dashed disabled:text-on-surface-dim"
+      class="flex h-control min-w-[14.4rem] items-center justify-between gap-xxx-sm border border-line bg-transparent px-xxx-sm font-sans text-body-sm text-on-surface transition-colors duration-short hover:border-on-surface-dim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:[outline-style:solid] disabled:cursor-not-allowed disabled:border-dashed disabled:text-on-surface-dim"
       @click="onClick"
     >
       <span class="truncate">{{ value }}</span>

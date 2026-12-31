@@ -39,7 +39,7 @@ function onPickerChange(event: Event) {
     <button
       type="button"
       :disabled="disabled"
-      class="size-xx-lg shrink-0 border border-on-surface-dim p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:border-dashed"
+      class="size-xx-lg shrink-0 border border-on-surface-dim p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:[outline-style:solid] disabled:cursor-not-allowed disabled:border-dashed"
       :style="{ backgroundColor: modelValue }"
       :aria-label="label ?? modelValue"
       @click="openPicker"

@@ -107,8 +107,7 @@ function onClick(event: MouseEvent) {
     :aria-current="active ? 'page' : undefined"
     :class="
       cn(
-        'font-sans text-body-md font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:[outline-style:solid] disabled:cursor-not-allowed',
-        tone === 'signal' && 'group/text-button',
+        'group/text-button font-sans text-body-md font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:[outline-style:solid] disabled:cursor-not-allowed',
         props.class,
       )
     "
@@ -120,11 +119,7 @@ function onClick(event: MouseEvent) {
       <span :class="disabled ? 'text-on-surface-dim' : 'text-on-surface'">{{ text }}</span>
       <span
         ref="accentRef"
-        :class="[
-          'absolute inset-0 text-accent',
-          tone === 'signal' && 'group-active/text-button:text-accent-dim',
-          disabled && 'hidden',
-        ]"
+        :class="['absolute inset-0 text-accent group-active/text-button:text-accent-dim', disabled && 'hidden']"
         aria-hidden="true"
       >
         {{ text }}

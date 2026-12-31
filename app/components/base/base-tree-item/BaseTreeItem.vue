@@ -26,7 +26,7 @@ const labelClass = computed(() =>
     props.dense ? 'py-xx-sm text-body-sm' : 'text-body-md',
     props.selected ? 'text-accent' : 'text-on-surface',
     props.interactiveLabel &&
-      'hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+      'hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:[outline-style:solid]',
   ),
 );
 

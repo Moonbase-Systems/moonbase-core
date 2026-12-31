@@ -31,7 +31,7 @@ function onClick(event: MouseEvent) {
       cn(
         'inline-flex shrink-0 items-center justify-center text-on-surface transition-colors duration-short',
         'hover:text-accent active:text-accent-dim',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:[outline-style:solid]',
         'disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-on-surface-dim',
         props.class,
       )
