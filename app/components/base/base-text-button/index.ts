@@ -4,8 +4,11 @@ export interface BaseTextButtonProps {
   text: string;
   active?: boolean;
   disabled?: boolean;
-  /** `signal`: always green, for the answer that confirms. Unlike `active` it says nothing to a screen reader. */
-  tone?: 'signal';
+  /**
+   * Always in colour, for the answer that confirms: `signal` is green, `error` is red, for what cannot be undone.
+   * Unlike `active` it says nothing to a screen reader.
+   */
+  tone?: 'signal' | 'error';
   type?: 'button' | 'submit' | 'reset';
   class?: ClassValue;
 }

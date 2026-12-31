@@ -61,6 +61,10 @@ const cursorOn = ref(true);
             disabled
           />
           <BaseTextButton
+            text="error"
+            tone="error"
+          />
+          <BaseTextButton
             text="signal, disabled"
             tone="signal"
             disabled

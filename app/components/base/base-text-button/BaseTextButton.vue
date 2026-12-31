@@ -22,8 +22,14 @@ const CLIP_FROM_TOP = 'inset(100% 0 0 0)';
 const CLIP_TO_CENTER = 'inset(0 50% 0 50%)';
 
 const accentRef = useTemplateRef<HTMLElement>('accentRef');
-/** The green layer stays, also without the pointer. */
-const filled = computed(() => props.active || props.tone === 'signal');
+/** The coloured layer stays, also without the pointer. */
+const filled = computed(() => props.active || props.tone !== undefined);
+/** Pressed is darker. `error` has no darker token, and 75% is about what `accent-dim` is of `accent`. */
+const layerClass = computed(() =>
+  props.tone === 'error'
+    ? 'text-error group-active/text-button:brightness-75'
+    : 'text-accent group-active/text-button:text-accent-dim',
+);
 
 onMounted(() => {
   if (!accentRef.value) return;
@@ -119,7 +125,7 @@ function onClick(event: MouseEvent) {
       <span :class="disabled ? 'text-on-surface-dim' : 'text-on-surface'">{{ text }}</span>
       <span
         ref="accentRef"
-        :class="['absolute inset-0 text-accent group-active/text-button:text-accent-dim', disabled && 'hidden']"
+        :class="['absolute inset-0', layerClass, disabled && 'hidden']"
         aria-hidden="true"
       >
         {{ text }}
