@@ -21,6 +21,8 @@ async function showHint(event: Event, text: string | undefined) {
     return;
   }
   hint.value = { text, row };
+  // Measured without the width limit of the row before.
+  hintStyle.value = {};
   await nextTick();
   if (!hintRef.value || !props.card) {
     return;
@@ -112,7 +114,7 @@ function hideHint(event: Event) {
     </li>
   </ol>
   <!-- The row already carries the text for a screen reader.
-       `w-max`: the width must not depend on the place, which comes from the width. -->
+       `w-max`: the measured width must not depend on the place, which comes from the width. -->
   <div
     v-if="hint"
     ref="hintRef"
