@@ -107,7 +107,7 @@ function onClick(event: MouseEvent) {
     :aria-current="active ? 'page' : undefined"
     :class="
       cn(
-        'font-sans text-body-md font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed',
+        'font-sans text-body-md font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:[outline-style:solid] disabled:cursor-not-allowed',
         tone === 'signal' && 'group/text-button',
         props.class,
       )
@@ -117,14 +117,13 @@ function onClick(event: MouseEvent) {
     @pointerleave="onPointerLeave"
   >
     <span class="relative inline-block">
-      <span :class="['text-on-surface', tone === 'signal' && 'group-disabled/text-button:text-on-surface-dim']">{{
-        text
-      }}</span>
+      <span :class="disabled ? 'text-on-surface-dim' : 'text-on-surface'">{{ text }}</span>
       <span
         ref="accentRef"
         :class="[
           'absolute inset-0 text-accent',
-          tone === 'signal' && 'group-active/text-button:text-accent-dim group-disabled/text-button:hidden',
+          tone === 'signal' && 'group-active/text-button:text-accent-dim',
+          disabled && 'hidden',
         ]"
         aria-hidden="true"
       >

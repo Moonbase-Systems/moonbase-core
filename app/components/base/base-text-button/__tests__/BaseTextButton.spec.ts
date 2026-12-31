@@ -21,16 +21,32 @@ describe('BaseTextButton', () => {
     expect(await render({ active: true })).toContain('aria-current="page"');
   });
 
-  it('loses the green layer when it is disabled in the tone signal', async () => {
-    const html = await render({ tone: 'signal', disabled: true });
+  it.each([{}, { active: true }, { tone: 'signal' }] as const)(
+    'is grey and has no green layer when it is disabled: %o',
+    async (props) => {
+      expect(await render(props)).not.toMatch(/text-on-surface-dim|hidden"/);
 
-    expect(html).toMatch(/<button[^>]* class="[^"]*group\/text-button/);
-    expect(html).toContain('group-disabled/text-button:hidden');
-    expect(html).toContain('group-disabled/text-button:text-on-surface-dim');
+      const html = await render({ ...props, disabled: true });
+      expect(html).toContain('<span class="text-on-surface-dim">Yes</span>');
+      expect(html).toMatch(/<span class="absolute inset-0 text-accent[^"]* hidden" aria-hidden="true">/);
+    },
+  );
+
+  it('keeps every class of the focus frame', async () => {
+    // `cn` takes `outline` and `outline-2` for the same thing and drops the first one.
+    const html = await render({ class: 'text-body-sm' });
+
+    for (const name of ['outline-2', 'outline-offset-2', 'outline-accent', '[outline-style:solid]']) {
+      expect(html).toContain(`focus-visible:${name}`);
+    }
   });
 
-  it('has no class of the tone without it', async () => {
-    expect(await render()).not.toContain('group');
-    expect(await render({ active: true, disabled: true })).not.toContain('group');
+  it('still marks the current page when it is disabled', async () => {
+    expect(await render({ active: true, disabled: true })).toContain('aria-current="page"');
+  });
+
+  it('darkens only in the tone signal', async () => {
+    expect(await render({ tone: 'signal' })).toContain('text-accent-dim');
+    expect(await render()).not.toContain('text-accent-dim');
   });
 });
