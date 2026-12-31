@@ -72,7 +72,7 @@ Tailwind is the **only** permitted styling system. All visual output must be exp
 - Semantic: `warning`, `error`, `info` (`success` equals `accent`). Every state also carries a word or icon.
 - Element categories (Studio): `category-layout`, `category-interactive` (`category-interactive-fill` for hover).
 - Avoid opacity modifiers and transparency; disabled is `text-on-surface-dim` plus a dashed border, not `opacity-50`.
-  - The one exception is `BaseSpotlight`: it dims the page around the shown element with `bg-surface/70`, the same in both themes. Do not use it as a precedent for other overlays.
+  - There are two exceptions: `BaseSpotlight`, which dims the page around the shown element, and the overlay under a dialog, which dims the page behind it. Both use `bg-surface/70`, the same in both themes. Do not use it for other overlays (menus, tooltips, lists).
 - Active blocks get corner brackets: `BaseFrame active` or `BaseFrameBrackets`.
 
 ### Border Radius (Orbit)
