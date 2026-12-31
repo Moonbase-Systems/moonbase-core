@@ -45,6 +45,25 @@ const cursorOn = ref(true);
         </div>
       </BasePropertyCard>
 
+      <BasePropertyCard title="text button">
+        <div class="flex gap-xx-lg">
+          <BaseTextButton text="default" />
+          <BaseTextButton
+            text="active"
+            active
+          />
+          <BaseTextButton
+            text="signal"
+            tone="signal"
+          />
+          <BaseTextButton
+            text="signal, disabled"
+            tone="signal"
+            disabled
+          />
+        </div>
+      </BasePropertyCard>
+
       <BasePropertyCard title="brand">
         <div class="flex flex-wrap items-center gap-xx-lg">
           <BrandLogo size="small" />
