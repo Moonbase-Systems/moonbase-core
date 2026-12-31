@@ -16,19 +16,29 @@ describe('BaseTextButton', () => {
   });
   afterAll(() => vi.unstubAllGlobals());
 
-  it('is not the current page in the tone signal', async () => {
+  it('is not the current page in a tone', async () => {
     expect(await render({ tone: 'signal' })).not.toContain('aria-current');
+    expect(await render({ tone: 'error' })).not.toContain('aria-current');
     expect(await render({ active: true })).toContain('aria-current="page"');
   });
 
-  it.each([{}, { active: true }, { tone: 'signal' }] as const)(
-    'is grey and has no green layer when it is disabled: %o',
+  it('is red only in the tone error', async () => {
+    const html = await render({ tone: 'error' });
+
+    expect(html).toContain('text-error');
+    expect(html).not.toContain('text-accent');
+    expect(await render({ tone: 'signal' })).not.toContain('text-error');
+    expect(await render()).not.toContain('text-error');
+  });
+
+  it.each([{}, { active: true }, { tone: 'signal' }, { tone: 'error' }] as const)(
+    'is grey and has no coloured layer when it is disabled: %o',
     async (props) => {
       expect(await render(props)).not.toMatch(/text-on-surface-dim|hidden"/);
 
       const html = await render({ ...props, disabled: true });
       expect(html).toContain('<span class="text-on-surface-dim">Yes</span>');
-      expect(html).toMatch(/<span class="absolute inset-0 text-accent[^"]* hidden" aria-hidden="true">/);
+      expect(html).toMatch(/<span class="absolute inset-0 text-(accent|error)[^"]* hidden" aria-hidden="true">/);
     },
   );
 
@@ -41,5 +51,9 @@ describe('BaseTextButton', () => {
 
     expect(html).toMatch(/<button[^>]* class="group\/text-button /);
     expect(html).toContain('group-active/text-button:text-accent-dim');
+  });
+
+  it('darkens in the tone error too, without a token for it', async () => {
+    expect(await render({ tone: 'error' })).toContain('group-active/text-button:brightness-75');
   });
 });
